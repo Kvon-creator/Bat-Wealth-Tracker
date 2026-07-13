@@ -1,26 +1,19 @@
 {
   "name": "bat-wealth-tracker",
   "version": "1.0.0",
-  "description": "",
-  "main": "script.js",
+  "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Kvon-creator/Bat-Wealth-Tracker.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/Kvon-creator/Bat-Wealth-Tracker/issues"
-  },
-  "homepage": "https://github.com/Kvon-creator/Bat-Wealth-Tracker#readme",
   "dependencies": {
     "@prisma/client": "^6.19.3",
-    "express": "^5.2.1",
+    "next": "^16.2.10",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
     "prisma": "^6.19.3"
   }
 }
