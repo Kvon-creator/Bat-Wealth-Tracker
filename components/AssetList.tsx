@@ -1,40 +1,70 @@
+import type { Asset } from "/workspaces/Bat-Wealth-Tracker/types/asset.ts";
+
+type AssetListProps = {
+    assets: Asset[];
+    onEdit: (asset: Asset) => void;
+    onDelete: (id: number) => void;
+};
+
 export default function AssetList({
     assets,
     onEdit,
     onDelete
-}) {
-    let total = 0;
-
-    for (let i = 0; i < assets.length; i++) {
-        total += Number(assets[i].value);
-    }
+}: AssetListProps) {
+    const total = assets.reduce(
+        (currentTotal, asset) => {
+            return (
+                currentTotal +
+                Number(asset.value)
+            );
+        },
+        0
+    );
 
     return (
         <section className="asset-section">
             <h2>Equipment Inventory</h2>
 
             {assets.length === 0 ? (
-                <p>No equipment has been recorded.</p>
+                <p>
+                    No equipment has been recorded.
+                </p>
             ) : (
                 <ul>
-                    {assets.map(function (asset) {
+                    {assets.map((asset) => {
                         return (
                             <li key={asset.id}>
                                 <span>
-                                    {asset.name}
+                                    <strong>
+                                        {asset.name}
+                                    </strong>
+
                                     {" | "}
+
                                     {asset.type}
+
                                     {" | $"}
+
                                     {Number(
                                         asset.value
-                                    ).toLocaleString()}
+                                    ).toLocaleString(
+                                        "en-US",
+                                        {
+                                            minimumFractionDigits:
+                                                2,
+                                            maximumFractionDigits:
+                                                2
+                                        }
+                                    )}
                                 </span>
 
                                 <div className="asset-buttons">
                                     <button
                                         type="button"
-                                        onClick={function () {
-                                            onEdit(asset);
+                                        onClick={() => {
+                                            onEdit(
+                                                asset
+                                            );
                                         }}
                                     >
                                         Edit
@@ -43,8 +73,10 @@ export default function AssetList({
                                     <button
                                         type="button"
                                         className="delete-button"
-                                        onClick={function () {
-                                            onDelete(asset.id);
+                                        onClick={() => {
+                                            onDelete(
+                                                asset.id
+                                            );
                                         }}
                                     >
                                         Delete
@@ -58,7 +90,13 @@ export default function AssetList({
 
             <h3>
                 Total Resources: $
-                {total.toLocaleString()}
+                {total.toLocaleString(
+                    "en-US",
+                    {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }
+                )}
             </h3>
         </section>
     );

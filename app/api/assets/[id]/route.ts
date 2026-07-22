@@ -1,25 +1,41 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "/workspaces/Bat-Wealth-Tracker/lib/prisma.ts";
+import { isAuthenticated } from "/workspaces/Bat-Wealth-Tracker/lib/auth.ts";
+import { validateAsset } from "/workspaces/Bat-Wealth-Tracker/lib/validation.ts";
 
-export async function PUT(request, context) {
+type RouteContext = {
+    params: Promise<{
+        id: string;
+    }>;
+};
+
+export async function PUT(
+    request: Request,
+    context: RouteContext
+) {
     try {
-        const parameters = await context.params;
-        const id = Number(parameters.id);
-        const body = await request.json();
+        const authenticated =
+            await isAuthenticated();
 
-        const name = body.name?.trim();
-        const type = body.type?.trim();
-        const value = Number(body.value);
-
-        if (
-            !Number.isInteger(id) ||
-            !name ||
-            !type ||
-            !Number.isFinite(value) ||
-            value < 0
-        ) {
+        if (!authenticated) {
             return Response.json(
                 {
-                    message: "Please enter valid asset information"
+                    message: "Unauthorized"
+                },
+                {
+                    status: 401
+                }
+            );
+        }
+
+        const parameters =
+            await context.params;
+
+        const id = Number(parameters.id);
+
+        if (!Number.isInteger(id) || id < 1) {
+            return Response.json(
+                {
+                    message: "Invalid asset ID"
                 },
                 {
                     status: 400
@@ -27,20 +43,36 @@ export async function PUT(request, context) {
             );
         }
 
-        const asset = await prisma.asset.update({
-            where: {
-                id: id
-            },
-            data: {
-                name: name,
-                type: type,
-                value: value
-            }
-        });
+        const body: unknown =
+            await request.json();
+
+        const result = validateAsset(body);
+
+        if (!result.valid) {
+            return Response.json(
+                {
+                    message: result.message
+                },
+                {
+                    status: 400
+                }
+            );
+        }
+
+        const asset =
+            await prisma.asset.update({
+                where: {
+                    id
+                },
+                data: result.asset
+            });
 
         return Response.json(asset);
     } catch (error) {
-        console.log(error);
+        console.error(
+            "PUT asset failed:",
+            error
+        );
 
         return Response.json(
             {
@@ -53,12 +85,31 @@ export async function PUT(request, context) {
     }
 }
 
-export async function DELETE(request, context) {
+export async function DELETE(
+    request: Request,
+    context: RouteContext
+) {
     try {
-        const parameters = await context.params;
+        const authenticated =
+            await isAuthenticated();
+
+        if (!authenticated) {
+            return Response.json(
+                {
+                    message: "Unauthorized"
+                },
+                {
+                    status: 401
+                }
+            );
+        }
+
+        const parameters =
+            await context.params;
+
         const id = Number(parameters.id);
 
-        if (!Number.isInteger(id)) {
+        if (!Number.isInteger(id) || id < 1) {
             return Response.json(
                 {
                     message: "Invalid asset ID"
@@ -71,7 +122,7 @@ export async function DELETE(request, context) {
 
         await prisma.asset.delete({
             where: {
-                id: id
+                id
             }
         });
 
@@ -79,7 +130,10 @@ export async function DELETE(request, context) {
             message: "Asset deleted"
         });
     } catch (error) {
-        console.log(error);
+        console.error(
+            "DELETE asset failed:",
+            error
+        );
 
         return Response.json(
             {

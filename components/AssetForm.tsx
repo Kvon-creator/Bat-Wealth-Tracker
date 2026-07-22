@@ -1,22 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+    useEffect,
+    useState,
+    type FormEvent
+} from "react";
+
+import type { Asset } from "/workspaces/Bat-Wealth-Tracker/types/asset.ts";
+
+type AssetFormProps = {
+    selectedAsset: Asset | null;
+    onSaved: () => void;
+    onCancelEdit: () => void;
+};
+
+type ApiResponse = {
+    message?: string;
+};
 
 export default function AssetForm({
     selectedAsset,
     onSaved,
     onCancelEdit
-}) {
+}: AssetFormProps) {
     const [name, setName] = useState("");
     const [type, setType] = useState("Vehicle");
     const [value, setValue] = useState("");
     const [message, setMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] =
+        useState(false);
 
-    useEffect(function () {
+    useEffect(() => {
         if (selectedAsset) {
             setName(selectedAsset.name);
             setType(selectedAsset.type);
             setValue(String(selectedAsset.value));
+            setMessage("");
         } else {
             clearForm();
         }
@@ -28,48 +47,65 @@ export default function AssetForm({
         setValue("");
     }
 
-    async function saveAsset(event) {
+    async function saveAsset(
+        event: FormEvent<HTMLFormElement>
+    ) {
         event.preventDefault();
 
         setMessage("");
+        setIsSubmitting(true);
 
         const asset = {
-            name: name,
-            type: type,
+            name,
+            type,
             value: Number(value)
         };
 
-        let url = "/api/assets";
-        let method = "POST";
+        const url = selectedAsset
+            ? `/api/assets/${selectedAsset.id}`
+            : "/api/assets";
 
-        if (selectedAsset) {
-            url = "/api/assets/" + selectedAsset.id;
-            method = "PUT";
+        const method = selectedAsset
+            ? "PUT"
+            : "POST";
+
+        try {
+            const response = await fetch(url, {
+                method,
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(asset)
+            });
+
+            const data =
+                (await response.json()) as ApiResponse;
+
+            if (!response.ok) {
+                setMessage(
+                    data.message ||
+                        "Unable to save equipment"
+                );
+
+                return;
+            }
+
+            clearForm();
+
+            setMessage(
+                selectedAsset
+                    ? "Equipment updated"
+                    : "Equipment saved"
+            );
+
+            onSaved();
+        } catch {
+            setMessage(
+                "Unable to connect to the server"
+            );
+        } finally {
+            setIsSubmitting(false);
         }
-
-        const response = await fetch(url, {
-            method: method,
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(asset)
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            setMessage(data.message || "Unable to save equipment");
-            return;
-        }
-
-        clearForm();
-        setMessage(
-            selectedAsset
-                ? "Equipment updated"
-                : "Equipment saved"
-        );
-
-        onSaved();
     }
 
     function cancelEdit() {
@@ -87,32 +123,52 @@ export default function AssetForm({
             </h2>
 
             <form onSubmit={saveAsset}>
-                <label htmlFor="name">Equipment Name</label>
+                <label htmlFor="name">
+                    Equipment Name
+                </label>
 
                 <input
                     type="text"
                     id="name"
                     value={name}
-                    onChange={function (event) {
+                    minLength={2}
+                    maxLength={100}
+                    onChange={(event) => {
                         setName(event.target.value);
                     }}
                     required
                 />
 
-                <label htmlFor="type">Category</label>
+                <label htmlFor="type">
+                    Category
+                </label>
 
                 <select
                     id="type"
                     value={type}
-                    onChange={function (event) {
+                    onChange={(event) => {
                         setType(event.target.value);
                     }}
                 >
-                    <option>Vehicle</option>
-                    <option>Technology</option>
-                    <option>Property</option>
-                    <option>Security System</option>
-                    <option>Other</option>
+                    <option value="Vehicle">
+                        Vehicle
+                    </option>
+
+                    <option value="Technology">
+                        Technology
+                    </option>
+
+                    <option value="Property">
+                        Property
+                    </option>
+
+                    <option value="Security System">
+                        Security System
+                    </option>
+
+                    <option value="Other">
+                        Other
+                    </option>
                 </select>
 
                 <label htmlFor="value">
@@ -123,18 +179,24 @@ export default function AssetForm({
                     type="number"
                     id="value"
                     min="0"
+                    max="1000000000000"
                     step="0.01"
                     value={value}
-                    onChange={function (event) {
+                    onChange={(event) => {
                         setValue(event.target.value);
                     }}
                     required
                 />
 
-                <button type="submit">
-                    {selectedAsset
-                        ? "Update Equipment"
-                        : "Save Equipment"}
+                <button
+                    type="submit"
+                    disabled={isSubmitting}
+                >
+                    {isSubmitting
+                        ? "Saving..."
+                        : selectedAsset
+                          ? "Update Equipment"
+                          : "Save Equipment"}
                 </button>
 
                 {selectedAsset && (
@@ -142,13 +204,19 @@ export default function AssetForm({
                         type="button"
                         className="cancel-button"
                         onClick={cancelEdit}
+                        disabled={isSubmitting}
                     >
                         Cancel Edit
                     </button>
                 )}
 
                 {message && (
-                    <p className="message">{message}</p>
+                    <p
+                        className="message"
+                        role="status"
+                    >
+                        {message}
+                    </p>
                 )}
             </form>
         </section>

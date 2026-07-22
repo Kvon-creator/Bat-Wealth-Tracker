@@ -1,4 +1,4 @@
-import type { AssetInput } from "@/types/asset";
+import type { AssetInput } from "/workspaces/Bat-Wealth-Tracker/types/asset.ts";
 
 const allowedTypes = [
     "Vehicle",
@@ -18,7 +18,9 @@ type ValidationResult =
           message: string;
       };
 
-export function validateAsset(body: unknown): ValidationResult {
+export function validateAsset(
+    body: unknown
+): ValidationResult {
     if (
         typeof body !== "object" ||
         body === null
@@ -46,7 +48,8 @@ export function validateAsset(body: unknown): ValidationResult {
     if (name.length < 2 || name.length > 100) {
         return {
             valid: false,
-            message: "Equipment name must be 2 to 100 characters"
+            message:
+                "Equipment name must be 2 to 100 characters"
         };
     }
 
@@ -71,9 +74,9 @@ export function validateAsset(body: unknown): ValidationResult {
     return {
         valid: true,
         asset: {
-            name: name,
-            type: type,
-            value: value
+            name,
+            type,
+            value
         }
     };
 }

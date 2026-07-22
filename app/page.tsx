@@ -1,38 +1,84 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+    useEffect,
+    useState
+} from "react";
 
-import Header from "@/components/Header";
-import AssetForm from "@/components/AssetForm";
-import AssetList from "@/components/AssetList";
+import { useRouter } from "next/navigation";
+
+import Header from "/workspaces/Bat-Wealth-Tracker/components/Header.tsx";
+import AssetForm from "/workspaces/Bat-Wealth-Tracker/components/AssetForm.tsx";
+import AssetList from "/workspaces/Bat-Wealth-Tracker/components/AssetList.tsx";
+import LoadingSkeleton from "/workspaces/Bat-Wealth-Tracker/components/LoadingSkeleton.tsx";
+
+import type { Asset } from "/workspaces/Bat-Wealth-Tracker/types/asset.ts";
+
+type ErrorResponse = {
+    message?: string;
+};
 
 export default function Home() {
-    const [assets, setAssets] = useState([]);
-    const [selectedAsset, setSelectedAsset] = useState(null);
-    const [error, setError] = useState("");
+    const router = useRouter();
+
+    const [assets, setAssets] =
+        useState<Asset[]>([]);
+
+    const [
+        selectedAsset,
+        setSelectedAsset
+    ] = useState<Asset | null>(null);
+
+    const [error, setError] =
+        useState("");
+
+    const [isLoading, setIsLoading] =
+        useState(true);
 
     async function loadAssets() {
+        setIsLoading(true);
+
         try {
-            const response = await fetch("/api/assets", {
-                cache: "no-store"
-            });
+            const response = await fetch(
+                "/api/assets",
+                {
+                    cache: "no-store"
+                }
+            );
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                setError(data.message || "Unable to load assets");
+            if (response.status === 401) {
+                router.push("/login");
+                router.refresh();
                 return;
             }
 
-            setAssets(data);
+            const data: unknown =
+                await response.json();
+
+            if (!response.ok) {
+                const errorData =
+                    data as ErrorResponse;
+
+                setError(
+                    errorData.message ||
+                        "Unable to load assets"
+                );
+
+                return;
+            }
+
+            setAssets(data as Asset[]);
             setError("");
-        } catch (error) {
-            console.log(error);
-            setError("Unable to connect to the server");
+        } catch {
+            setError(
+                "Unable to connect to the server"
+            );
+        } finally {
+            setIsLoading(false);
         }
     }
 
-    useEffect(function () {
+    useEffect(() => {
         loadAssets();
     }, []);
 
@@ -41,7 +87,9 @@ export default function Home() {
         loadAssets();
     }
 
-    async function deleteAsset(id) {
+    async function deleteAsset(
+        id: number
+    ) {
         const confirmed = window.confirm(
             "Delete this equipment entry?"
         );
@@ -50,41 +98,99 @@ export default function Home() {
             return;
         }
 
-        const response = await fetch("/api/assets/" + id, {
-            method: "DELETE"
-        });
+        setError("");
 
-        if (response.ok) {
-            if (selectedAsset?.id === id) {
+        try {
+            const response = await fetch(
+                "/api/assets/" + id,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (response.status === 401) {
+                router.push("/login");
+                router.refresh();
+                return;
+            }
+
+            if (!response.ok) {
+                const data =
+                    (await response.json()) as
+                        ErrorResponse;
+
+                setError(
+                    data.message ||
+                        "Unable to delete equipment"
+                );
+
+                return;
+            }
+
+            if (
+                selectedAsset?.id === id
+            ) {
                 setSelectedAsset(null);
             }
 
-            loadAssets();
+            await loadAssets();
+        } catch {
+            setError(
+                "Unable to connect to the server"
+            );
+        }
+    }
+
+    async function logout() {
+        try {
+            await fetch("/api/logout", {
+                method: "POST"
+            });
+        } finally {
+            router.push("/login");
+            router.refresh();
         }
     }
 
     return (
         <>
-            <Header />
+            <Header onLogout={logout} />
 
             <main>
                 <AssetForm
-                    selectedAsset={selectedAsset}
+                    selectedAsset={
+                        selectedAsset
+                    }
                     onSaved={finishSaving}
-                    onCancelEdit={function () {
-                        setSelectedAsset(null);
+                    onCancelEdit={() => {
+                        setSelectedAsset(
+                            null
+                        );
                     }}
                 />
 
-                <AssetList
-                    assets={assets}
-                    onEdit={setSelectedAsset}
-                    onDelete={deleteAsset}
-                />
+                {isLoading ? (
+                    <LoadingSkeleton />
+                ) : (
+                    <AssetList
+                        assets={assets}
+                        onEdit={
+                            setSelectedAsset
+                        }
+                        onDelete={
+                            deleteAsset
+                        }
+                    />
+                )}
             </main>
 
             {error && (
-                <p className="page-error">{error}</p>
+                <p
+                    className="page-error"
+                    role="alert"
+                >
+                    {error}
+                </p>
             )}
         </>
     );
