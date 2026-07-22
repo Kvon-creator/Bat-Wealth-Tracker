@@ -1,4 +1,4 @@
-import type { AssetInput } from "/workspaces/Bat-Wealth-Tracker/types/asset.ts";
+import type { AssetInput } from "@/types/asset";
 
 const allowedTypes = [
     "Vehicle",

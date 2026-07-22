@@ -1,4 +1,4 @@
-import LoadingSkeleton from "/workspaces/Bat-Wealth-Tracker/components/LoadingSkeleton.tsx";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 
 export default function Loading() {
     return (

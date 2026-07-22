@@ -1,6 +1,6 @@
-import { prisma } from "/workspaces/Bat-Wealth-Tracker/lib/prisma.ts";
-import { isAuthenticated } from "/workspaces/Bat-Wealth-Tracker/lib/auth.ts";
-import { validateAsset } from "/workspaces/Bat-Wealth-Tracker/lib/validation.ts";
+import { prisma } from "@/lib/prisma";
+import { isAuthenticated } from "@/lib/auth";
+import { validateAsset } from "@/lib/validation";
 
 export async function GET() {
     try {

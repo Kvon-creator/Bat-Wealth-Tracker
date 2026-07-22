@@ -6,7 +6,7 @@ import {
     type FormEvent
 } from "react";
 
-import type { Asset } from "/workspaces/Bat-Wealth-Tracker/types/asset.ts";
+import type { Asset } from "@/types/asset";
 
 type AssetFormProps = {
     selectedAsset: Asset | null;

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-
-import { SESSION_COOKIE } from "/workspaces/Bat-Wealth-Tracker/lib/auth.ts";
+import { SESSION_COOKIE } from "@/lib/auth";
 
 type LoginBody = {
     password?: unknown;

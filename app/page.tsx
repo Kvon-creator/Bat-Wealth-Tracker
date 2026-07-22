@@ -7,12 +7,12 @@ import {
 
 import { useRouter } from "next/navigation";
 
-import Header from "/workspaces/Bat-Wealth-Tracker/components/Header.tsx";
-import AssetForm from "/workspaces/Bat-Wealth-Tracker/components/AssetForm.tsx";
-import AssetList from "/workspaces/Bat-Wealth-Tracker/components/AssetList.tsx";
-import LoadingSkeleton from "/workspaces/Bat-Wealth-Tracker/components/LoadingSkeleton.tsx";
+import Header from "@/components/Header";
+import AssetForm from "@/components/AssetForm";
+import AssetList from "@/components/AssetList";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 
-import type { Asset } from "/workspaces/Bat-Wealth-Tracker/types/asset.ts";
+import type { Asset } from "@/types/asset";
 
 type ErrorResponse = {
     message?: string;
